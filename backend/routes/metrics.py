@@ -1,3 +1,6 @@
+import json
+import os
+from pathlib import Path
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 from typing import List, Dict
@@ -5,6 +8,19 @@ from typing import List, Dict
 from utils.db import users_col, ratings_col
 
 router = APIRouter(prefix="/metrics", tags=["metrics"])
+
+DEFAULT_METRICS_PATH = Path(__file__).resolve().parents[1] / "data" / "metrics.json"
+
+
+def load_overall_metrics() -> dict:
+    """
+    Load model evaluation metrics from METRICS_PATH (or backend/data/metrics.json).
+    """
+    metrics_path = Path(os.getenv("METRICS_PATH", str(DEFAULT_METRICS_PATH)))
+    if not metrics_path.exists():
+        raise FileNotFoundError(f"Metrics file not found at {metrics_path}")
+    with open(metrics_path, "r", encoding="utf-8") as f:
+        return json.load(f)
 
 class MetricCF(BaseModel):
     ndcg_at_10: float
@@ -49,37 +65,14 @@ class UserStatsResponse(BaseModel):
 @router.get("", response_model=MetricsResponse)
 def get_overall_metrics():
     """
-    Return overall model evaluation results.
+    Return overall model evaluation results loaded from backend/data/metrics.json.
     """
-    return {
-        "cf_only": {
-            "ndcg_at_10": 0.424960,
-            "precision_at_10": 0.3
-        },
-        "ctr_only": {
-            "ndcg_at_10": 0.773746,
-            "precision_at_10": 0.3,
-            "auc_roc": 0.846082,
-            "log_loss": 0.483435,
-            "ctr_at_10": 1.0
-        },
-        "hybrid": {
-            "ndcg_at_10": 0.539107,
-            "precision_at_10": 0.3
-        },
-        "dataset": {
-            "n_users": 55057,
-            "n_movies": 10262,
-            "n_ratings": 25000095,
-            "sparsity": 0.9975
-        },
-        "model_details": {
-            "svd_k": 50,
-            "lr_features": 4,
-            "hybrid_alpha": 0.7,
-            "hybrid_beta": 0.3
-        }
-    }
+    try:
+        return load_overall_metrics()
+    except FileNotFoundError as e:
+        raise HTTPException(status_code=500, detail=str(e))
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Failed to load metrics: {e}")
 
 @router.get("/user/{user_id}", response_model=UserStatsResponse)
 def get_user_stats(user_id: int):
