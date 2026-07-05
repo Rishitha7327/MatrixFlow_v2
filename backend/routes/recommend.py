@@ -48,7 +48,7 @@ def get_movie_poster(tmdb_id: Optional[int], movie_id: int) -> str:
         return POSTER_FALLBACK
         
     try:
-        url = f"http://api.themoviedb.org/3/movie/{tmdb_id}?api_key={TMDB_API_KEY}"
+        url = f"https://api.themoviedb.org/3/movie/{tmdb_id}?api_key={TMDB_API_KEY}"
         res = requests.get(url, timeout=3.0)
         if res.status_code == 200:
             data = res.json()
@@ -323,7 +323,7 @@ def resolve_tmdb_id(movie_id: int) -> Optional[int]:
     clean_title = re.sub(r'\s*\(\d{4}\)\s*$', '', raw_title).strip()
 
     try:
-        search_url = f"http://api.themoviedb.org/3/search/movie?api_key={TMDB_DETAIL_API_KEY}&query={clean_title}"
+        search_url = f"https://api.themoviedb.org/3/search/movie?api_key={TMDB_DETAIL_API_KEY}&query={clean_title}"
         res = requests.get(search_url, timeout=5.0)
         if res.status_code == 200:
             results = res.json().get("results", [])
@@ -377,7 +377,7 @@ def get_movie_details(movie_id: int):
     # 3. Fetch TMDB movie details with credits and watch/providers
     try:
         detail_url = (
-            f"http://api.themoviedb.org/3/movie/{tmdb_id}"
+            f"https://api.themoviedb.org/3/movie/{tmdb_id}"
             f"?api_key={TMDB_DETAIL_API_KEY}"
             f"&append_to_response=credits,watch/providers"
         )
