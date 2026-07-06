@@ -7,7 +7,8 @@ from pathlib import Path
 # Load env variables
 load_dotenv()
 
-MODEL_PATH = os.getenv("MODEL_PATH", "c:\\Users\\gayat\\OneDrive\\Desktop\\MovieLens_Project")
+DEFAULT_MODEL_PATH = Path(__file__).resolve().parents[2]
+MODEL_PATH = os.getenv("MODEL_PATH", str(DEFAULT_MODEL_PATH))
 
 # Global singleton model instances
 svd_model = None
