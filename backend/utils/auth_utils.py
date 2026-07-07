@@ -1,11 +1,24 @@
 import os
+import secrets
+import warnings
 from datetime import datetime, timedelta
 from jose import jwt, JWTError
 import bcrypt
 from typing import Optional
 
-# JWT Configuration
-SECRET_KEY = os.getenv("SECRET_KEY", "9a8b7c6d5e4f3g2h1i0j9k8l7m6n5o4p")
+# JWT Configuration — require SECRET_KEY in production; avoid hardcoded secrets in source.
+_env_secret = os.getenv("SECRET_KEY")
+if _env_secret:
+    SECRET_KEY = _env_secret
+elif os.getenv("ENV", "development").lower() == "production":
+    raise RuntimeError("SECRET_KEY environment variable must be set in production.")
+else:
+    SECRET_KEY = secrets.token_urlsafe(32)
+    warnings.warn(
+        "SECRET_KEY is not set; using an ephemeral key for this session. "
+        "Set SECRET_KEY in your environment for persistent JWT tokens.",
+        RuntimeWarning,
+    )
 ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_MINUTES = 1440  # 24 hours (1 day)
 
