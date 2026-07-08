@@ -8,7 +8,12 @@ load_dotenv()
 MONGO_URI = os.getenv("MONGO_URI", "mongodb://localhost:27017/matrixflow")
 
 # Connect to MongoDB
-client = MongoClient(MONGO_URI)
+client = MongoClient(
+    MONGO_URI,
+    serverSelectionTimeoutMS=5000,
+    connectTimeoutMS=5000,
+    socketTimeoutMS=10000,
+)
 db = client.get_database() # Defaults to db specified in MONGO_URI, or 'test' if none
 
 # Collections
@@ -31,6 +36,3 @@ def init_db():
         print("Database indexes initialized successfully.")
     except Exception as e:
         print(f"Error initializing database indexes: {e}")
-
-# Run database index initialization
-init_db()
