@@ -107,8 +107,8 @@ def seed_movies():
         # Clean title by removing trailing year (e.g. "Toy Story (1995)" -> "Toy Story")
         clean_title = re.sub(r'\s*\(\d{4}\)\s*$', '', title).strip()
         
-        # We will query TMDB search movie endpoint via HTTP protocol to prevent TLS resets
-        url = "http://api.themoviedb.org/3/search/movie"
+        # Query TMDB search movie endpoint over HTTPS
+        url = "https://api.themoviedb.org/3/search/movie"
         params = {
             "api_key": TMDB_API_KEY,
             "query": clean_title
