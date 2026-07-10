@@ -13,8 +13,9 @@ def seed_ratings_and_users():
         print("Ratings already seeded. Skipping.")
         return
 
-    movies_path = Path(r"C:\Users\gayat\OneDrive\Desktop\MovieLens_Project\ml-25m\movies.csv")
-    ratings_path = Path(r"C:\Users\gayat\OneDrive\Desktop\MovieLens_Project\ml-25m\ratings.csv")
+    data_dir = Path(os.getenv("DATA_PATH", Path(__file__).resolve().parents[2] / "ml-25m"))
+    movies_path = data_dir / "movies.csv"
+    ratings_path = data_dir / "ratings.csv"
 
     if not movies_path.exists() or not ratings_path.exists():
         print("Error: ml-25m files not found.")
