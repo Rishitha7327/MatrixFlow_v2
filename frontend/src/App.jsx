@@ -9,11 +9,13 @@ import NotFound from './pages/NotFound';
 import Login from './pages/Login';
 import Signup from './pages/Signup';
 import Watchlist from './pages/Watchlist';
+import Profile from './pages/Profile';
 import Onboarding, { ONBOARDING_MOVIES } from './pages/Onboarding';
 import ProtectedRoute from './components/ProtectedRoute';
 import SearchBar from './components/SearchBar';
 import MovieDetailModal from './components/MovieDetailModal';
 import { AuthProvider, useAuth } from './context/AuthContext';
+import api from './services/api';
 
 // Error Boundary — catches runtime errors so one broken component doesn't crash the page
 class ErrorBoundary extends Component {
@@ -138,9 +140,14 @@ const Header = ({ onSelectMovie }) => {
           {/* User Profile & Logout */}
           {isAuthenticated() ? (
             <div className="flex items-center gap-4 border-l border-white/10 pl-6">
-              <span className="text-[10px] font-sans-editorial font-bold text-neutral-300 uppercase tracking-widest">
+              <Link
+                to="/profile"
+                className={`text-[10px] font-sans-editorial font-bold uppercase tracking-widest transition-editorial ${
+                  isActive('/profile') ? 'text-white' : 'text-neutral-300 hover:text-white'
+                }`}
+              >
                 {user?.username}
-              </span>
+              </Link>
               <button
                 onClick={() => {
                   logout();
@@ -197,6 +204,7 @@ const AnimatedRoutes = () => {
           <Route path="/" element={<PageWrapper><ErrorBoundary><Home /></ErrorBoundary></PageWrapper>} />
           <Route path="/recommend" element={<PageWrapper><ErrorBoundary><Recommend /></ErrorBoundary></PageWrapper>} />
           <Route path="/watchlist" element={<PageWrapper><ErrorBoundary><Watchlist /></ErrorBoundary></PageWrapper>} />
+          <Route path="/profile" element={<PageWrapper><ErrorBoundary><Profile /></ErrorBoundary></PageWrapper>} />
           <Route path="/metrics" element={<PageWrapper><ErrorBoundary><Metrics /></ErrorBoundary></PageWrapper>} />
           <Route path="/about" element={<PageWrapper><ErrorBoundary><About /></ErrorBoundary></PageWrapper>} />
         </Route>
@@ -252,9 +260,23 @@ const AppContent = () => {
             &copy; {new Date().getFullYear()} MatrixFlow.
           </div>
           <div className="flex gap-6">
-            <a href="#" className="hover:text-neutral-300 transition-colors">Documentation</a>
-            <a href="#" className="hover:text-neutral-300 transition-colors">API Reference</a>
-            <a href="#" className="hover:text-neutral-300 transition-colors">GitHub</a>
+            <Link to="/about" className="hover:text-neutral-300 transition-colors">Documentation</Link>
+            <a
+              href={`${api.defaults.baseURL}/docs`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:text-neutral-300 transition-colors"
+            >
+              API Reference
+            </a>
+            <a
+              href="https://github.com/gayathriyatheesh/MatrixFlow"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:text-neutral-300 transition-colors"
+            >
+              GitHub
+            </a>
           </div>
         </div>
       </footer>
