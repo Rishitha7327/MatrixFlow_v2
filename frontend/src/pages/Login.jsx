@@ -3,12 +3,13 @@ import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import api from '../services/api';
 import { motion } from 'framer-motion';
-import { AlertCircle } from 'lucide-react';
+import { AlertCircle, Eye, EyeOff } from 'lucide-react';
 import Spinner from '../components/Spinner';
 
 const Login = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   
@@ -40,7 +41,13 @@ const Login = () => {
       login(res.data.access_token);
       navigate('/', { replace: true });
     } catch (err) {
-      setError(err.response?.data?.detail || 'Invalid email or password.');
+      if (err.code === 'ECONNABORTED') {
+        setError('The request took too long. Please try again.');
+      } else if (!err.response) {
+        setError('Cannot reach the server. Make sure the backend is running.');
+      } else {
+        setError(err.response?.data?.detail || 'Invalid email or password.');
+      }
     } finally {
       setLoading(false);
     }
@@ -89,14 +96,25 @@ const Login = () => {
             <label className="text-[10px] font-sans-editorial font-bold text-neutral-400 uppercase tracking-wider block">
               Password
             </label>
-            <input
-              type="password"
-              required
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="w-full bg-black/45 border border-white/10 rounded-sm px-4 py-3 text-sm font-sans-editorial text-white placeholder-neutral-600 focus:outline-none focus:border-white transition-editorial"
-              placeholder="••••••••"
-            />
+            <div className="relative">
+              <input
+                type={showPassword ? 'text' : 'password'}
+                required
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className="w-full bg-black/45 border border-white/10 rounded-sm px-4 py-3 pr-12 text-sm font-sans-editorial text-white placeholder-neutral-600 focus:outline-none focus:border-white transition-editorial"
+                placeholder="••••••••"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((visible) => !visible)}
+                className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-neutral-400 hover:text-white transition-editorial"
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
+                aria-pressed={showPassword}
+              >
+                {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+              </button>
+            </div>
           </div>
 
           <button
