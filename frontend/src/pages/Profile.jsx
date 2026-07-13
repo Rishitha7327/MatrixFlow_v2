@@ -14,6 +14,17 @@ const Profile = () => {
   const { user, watchlist } = useAuth();
   const navigate = useNavigate();
 
+  // Radar chart data (declared before early return to satisfy Rules of Hooks)
+  const preferredGenres = user?.preferred_genres;
+  const radarData = useMemo(() => {
+    const userGenres = (preferredGenres || []).map(g => g.toLowerCase());
+    return RADAR_GENRES.map(genre => ({
+      genre,
+      affinity: userGenres.includes(genre.toLowerCase()) ? 0.8 : 0.2,
+      fullMark: 1
+    }));
+  }, [preferredGenres]);
+
   if (!user) return null;
 
   // Derive initials
@@ -31,16 +42,6 @@ const Profile = () => {
   const favouriteGenre = user.preferred_genres && user.preferred_genres.length > 0
     ? user.preferred_genres[0]
     : '—';
-
-  // Radar chart data
-  const radarData = useMemo(() => {
-    const userGenres = (user.preferred_genres || []).map(g => g.toLowerCase());
-    return RADAR_GENRES.map(genre => ({
-      genre,
-      affinity: userGenres.includes(genre.toLowerCase()) ? 0.8 : 0.2,
-      fullMark: 1
-    }));
-  }, [user.preferred_genres]);
 
   // Watchlist preview (first 6)
   const watchlistPreview = watchlist.slice(0, 6);
