@@ -6,6 +6,7 @@ const BASE_URL = (envUrl && envUrl.startsWith('http')) ? envUrl : 'http://localh
 
 const api = axios.create({
   baseURL: BASE_URL,
+  timeout: 15000,
 });
 
 export default api;
