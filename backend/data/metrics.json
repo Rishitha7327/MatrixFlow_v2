@@ -1,0 +1,29 @@
+{
+  "cf_only": {
+    "ndcg_at_10": 0.42496,
+    "precision_at_10": 0.3
+  },
+  "ctr_only": {
+    "ndcg_at_10": 0.773746,
+    "precision_at_10": 0.3,
+    "auc_roc": 0.846082,
+    "log_loss": 0.483435,
+    "ctr_at_10": 1.0
+  },
+  "hybrid": {
+    "ndcg_at_10": 0.539107,
+    "precision_at_10": 0.3
+  },
+  "dataset": {
+    "n_users": 55057,
+    "n_movies": 10262,
+    "n_ratings": 25000095,
+    "sparsity": 0.9975
+  },
+  "model_details": {
+    "svd_k": 50,
+    "lr_features": 4,
+    "hybrid_alpha": 0.7,
+    "hybrid_beta": 0.3
+  }
+}
